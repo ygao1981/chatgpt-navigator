@@ -264,6 +264,11 @@ export function applyCommand(current, c, env = {}) {
       checkRevision(data, c);
       data.bookmarks.forEach(b => { if (b.tags.includes(c.tag)) { b.tags = b.tags.filter(t => t !== c.tag); b.updatedAt = new Date(Math.max(Date.parse(now()), Date.parse(b.updatedAt) + 1)).toISOString(); } }); break;
     }
+    case 'history.apply': {
+      checkRevision(data, c);
+      result = applyHistoryRows(data, c.rows, id, now());
+      break;
+    }
     case 'import': {
       checkRevision(data, c);
       const imported = validateData(c.data);
@@ -276,6 +281,57 @@ export function applyCommand(current, c, env = {}) {
   }
   data.revision = revision;
   return {data: validateData(data), result};
+}
+
+function applyHistoryRows(data, rows, id, time) {
+  if (!Array.isArray(rows) || !rows.length) fail('请先选择要归类的条目。');
+  const byUrl = new Map(data.bookmarks.map(b => [b.url, b]));
+  const folderIds = new Set(data.folders.map(f => f.id));
+  const roots = new Map(data.folders.filter(f => f.parentId === null).map(f => [f.name, f.id]));
+  const orders = new Map();
+  for (const b of data.bookmarks) orders.set(b.folderId, Math.max(orders.get(b.folderId) ?? 0, b.order + 1));
+  let starOrder = nextOrder(data.bookmarks, 'starOrder');
+  let rootOrder = nextOrder(data.folders.filter(f => f.parentId === null));
+  const counts = {added: 0, moved: 0, kept: 0};
+  const seen = new Set();
+  for (const row of rows) {
+    if (!object(row) || typeof row.target !== 'string') fail('分类建议无效，请刷新预览。');
+    const {url, type} = parseChatGPTUrl(row.url);
+    if (!['project', 'project-conversation', 'conversation'].includes(row.type) ||
+      !(type === row.type || (type === 'conversation' && row.type === 'project-conversation'))) fail('所选链接与项目或对话类型不符。');
+    if (seen.has(url)) fail('预览中存在重复链接，请重新选择导出文件。');
+    seen.add(url);
+    const title = string(row.title, '标题');
+    let folderId;
+    if (row.target.startsWith('id:')) {
+      folderId = row.target.slice(3);
+      if (!folderIds.has(folderId)) fail('目标文件夹已改变，请刷新预览。');
+    } else if (row.target.startsWith('new:')) {
+      const name = string(row.target.slice(4), '文件夹名称');
+      folderId = roots.get(name);
+      if (!folderId) {
+        folderId = id();
+        data.folders.push({id: folderId, name, color: '#64748b', parentId: null, order: rootOrder++});
+        roots.set(name, folderId);
+        folderIds.add(folderId);
+      }
+    } else fail('请选择有效的目标文件夹。');
+    const existing = byUrl.get(url);
+    if (existing?.folderId === folderId) { counts.kept++; continue; }
+    const order = orders.get(folderId) ?? 0;
+    orders.set(folderId, order + 1);
+    if (existing) {
+      existing.folderId = folderId;
+      existing.order = order;
+      existing.updatedAt = new Date(Math.max(Date.parse(time), Date.parse(existing.updatedAt) + 1)).toISOString();
+      counts.moved++;
+    } else {
+      data.bookmarks.push({id: id(), url, type: row.type, title, folderId, order, starOrder: starOrder++,
+        tags: [], starred: false, createdAt: time, updatedAt: time, lastOpenedAt: null});
+      counts.added++;
+    }
+  }
+  return counts;
 }
 
 export function mergeData(current, imported, id = () => crypto.randomUUID()) {

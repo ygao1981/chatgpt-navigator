@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>智能整理历史 · ChatGPT Navigator</title>
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="history.css">
+  <script type="module" src="history-app.js"></script>
+</head>
+<body>
+  <header class="history-header"><img src="../../assets/icons/icon32.png" width="26" height="26" alt=""><strong>ChatGPT Navigator</strong><a href="index.html">返回收藏管理</a></header>
+  <main>
+    <h1>智能整理历史</h1>
+    <p class="intro">用标题和项目名在本机推荐分类。确认后，所选链接会加入 Navigator 文件夹。</p>
+    <section aria-labelledby="source-title">
+      <h2 id="source-title">选择账号导出文件</h2>
+      <p>在 ChatGPT 的「设置 → 数据控制 → 导出数据」下载并解压 ZIP，然后选择解压目录。也可以一次选中全部对话 JSON 分卷和项目清单。</p>
+      <div class="actions">
+        <button class="secondary" id="choose-dir">选择导出目录</button>
+        <button class="text-button" id="choose-files">选择 JSON 文件</button>
+        <a href="https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data" target="_blank" rel="noreferrer">官方导出说明</a>
+      </div>
+      <input type="file" id="directory" webkitdirectory multiple hidden aria-label="账号导出目录">
+      <input type="file" id="files" accept=".json,application/json" multiple hidden aria-label="对话和项目 JSON">
+      <p id="source-result" role="status"></p>
+    </section>
+    <section aria-labelledby="range-title">
+      <h2 id="range-title">整理范围</h2>
+      <div class="filters">
+        <label>时间范围<select id="period"><option value="all">全部时间</option><option value="7">最近 7 天</option><option value="30">最近 30 天</option><option value="90">最近 90 天</option><option value="custom">自选日期</option></select></label>
+        <label>日期依据<select id="basis"><option value="updated">最近更新</option><option value="created">创建时间</option></select></label>
+        <label class="custom-date" hidden>开始日期<input id="from" type="date"></label>
+        <label class="custom-date" hidden>结束日期<input id="to" type="date"></label>
+      </div>
+      <p class="hint">按本机日历计算，包含起止当日。缺少更新时间时使用创建时间。无日期的条目只在「全部时间」显示。</p>
+    </section>
+    <p id="notice" role="status" aria-live="polite"></p>
+    <section id="preview" aria-labelledby="preview-title" hidden>
+      <div class="preview-head"><div><h2 id="preview-title">分类预览</h2><p id="summary"></p></div><button class="primary" id="apply" disabled>确认归类</button></div>
+      <p id="empty" hidden>这段时间没有符合条件的条目。可以放宽日期范围。</p>
+      <ul id="rows"></ul>
+      <nav id="pages" aria-label="预览分页" hidden><button id="prev" class="secondary">上一页</button><span id="page-info"></span><button id="next" class="secondary">下一页</button></nav>
+    </section>
+  </main>
+</body>
+</html>

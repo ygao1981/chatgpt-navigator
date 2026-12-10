@@ -34,6 +34,16 @@ Worker 可随时被回收，不把内存当数据源；重启后从本地状态�
 
 默认只在当前活动页仍可读且属于 ChatGPT 时替换该页；否则新建标签页。管理页通常是活动页，因此打开收藏会新建标签页。打开失败不写最近访问；成功打开后记录最近访问失败时显示部分成功，不重复打开链接。
 
+## 账号历史整理
+
+管理页的 `history.html` 独立于工具栏加载。`export-reader.js` 按 UTF-8 数据块检查 JSON 结构，只组装记录顶层允许的标量，跳过消息树和附件。`history.js` 合并分卷，核对链接，把带项目标识的对话与项目清单关联。当前支持文件根数组及带同名列表的对象。
+
+`classifier.js` 把中文分词、汉字双字词和英文词转成 TF-IDF 向量，用最近邻给出文件夹建议。内置通用标题用于首次使用，已有文件夹名和收藏标题提供个人示例。低相似度或候选接近时建议未分类。项目名可作为新文件夹；具有相同项目标识的对话可复用该建议。模型不调用生成式服务。
+
+预览保存在管理标签页内存。日期范围从本地日历起始的午夜计算至结束日的下一午夜。确认时仅发送需要变更的标题、安全链接、类型、目标文件夹及预览所见的 revision。后台一次写入，保留已有收藏的身份和用户元数据。导出日期不写入本地操作时间字段。
+
+其他项目分别通过侧栏选择器、导出分卷或登录后的网页接口收集数据。这里采用主动选择导出目录的方式获取历史。[侧栏适配实例](https://github.com/ElectricGamer61/NestFolders/blob/f6a7df164575e409c24d1bcbf14731fc8aca4058/App/siteAdapter.js#L34-L46) · [导出项目映射实例](https://github.com/kweb-/ChatGPTDataExportParser/blob/6569c655a81feeef4fda1fee598e240ba88b6d23/parser/project_mapper.py#L17-L38) · [侧栏和账号数据的区别](https://help.openai.com/en/articles/10056348-finding-your-chats-projects-and-files-in-chatgpt)
+
 ## 安全和 UI 后续修改边界
 
 DOM 使用 textContent / createElement。运行时仅 storage、activeTab；无 host_permissions、content_scripts、外部请求或网页注入。CSP 禁止网络连接和远程脚本，允许本地动态颜色样式。HTML / CSS / 图标可自由美化，但必须保留元素 ID、data-action 及可访问名称，或同步修改事件绑定。不得随 UI 优化擅改权限、URL 白名单、存储写入入口、完整导入校验、确认和冲突保护。

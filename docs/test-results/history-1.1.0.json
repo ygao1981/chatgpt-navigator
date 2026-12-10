@@ -1,0 +1,25 @@
+{
+  "chromium": "159.0.8154.6",
+  "results": [
+    {
+      "name": "management entry, directory picker, 1003 chats and a project preview with zero writes",
+      "ms": 259
+    },
+    {
+      "name": "calendar inclusion, created vs updated, preview override, skip and clean apply",
+      "ms": 229
+    },
+    {
+      "name": "stale preview refreshes and concurrent changes survive without partial writes",
+      "ms": 446
+    },
+    {
+      "name": "repeat file selection preserves counts; malformed replacement clears previous preview",
+      "ms": 1026
+    },
+    {
+      "name": "after a full browser restart the saved chat and project open from their folders",
+      "ms": 8576
+    }
+  ]
+}

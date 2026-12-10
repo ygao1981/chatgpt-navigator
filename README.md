@@ -13,6 +13,7 @@
 | 文件夹与星标 | 多级目录、文件夹颜色、独立星标顺序，不人为限制数量 |
 | 搜索与标签 | 本地搜索标题、文件夹路径和标签，支持中文与英文 |
 | 收藏管理 | 编辑、复制链接、拖拽排序、批量移动和确认删除 |
+| 智能整理历史 | 选择 ChatGPT 账号导出目录，按创建或更新时间筛选对话和项目，在本机预览并批量归类 |
 | 最近访问 | 只记录通过本扩展打开的收藏，展示最近 10 条不同记录 |
 | 备份恢复 | 完整 JSON 导出、合并导入和经确认的覆盖导入 |
 | 外观与键盘 | 浅色、深色、跟随系统，方向键选择、Enter 打开 |
@@ -40,7 +41,7 @@
 
 最低声明版本为 Chrome **114**。实际浏览器测试使用 Chrome for Testing 159，未在 Chrome 114 二进制上验收。版本依据见[设计文档](docs/DESIGN.md)，完整结果见[测试报告](docs/TEST_REPORT.md)。本项目尚未发布到 Chrome Web Store。
 
-更新已有安装时，把新版文件放回**原加载目录**，然后在 `chrome://extensions` 点击 Navigator 的“重新加载”，确认版本为 **1.0.2**。不要先卸载或换目录加载，以免丢失原扩展的本地数据。
+更新已有安装时，把新版文件放回**原加载目录**，然后在 `chrome://extensions` 点击 Navigator 的“重新加载”，确认版本为 **1.1.0**。保留原目录和扩展身份可继续访问已有收藏。
 
 1.0.2 修复原生弹窗加载卡住的问题。图标直接创建为内嵌 SVG 图形，不再等待外部 SVG 图标文件。1.0.1 的入口重新绑定未解决这一加载问题。[修复证据与限制](docs/TEST_REPORT.md#102-弹窗加载修复)
 
@@ -56,6 +57,16 @@
 - “设置”切换浅色、深色、跟随系统及默认打开方式。快捷键默认不绑定，可在 `chrome://extensions/shortcuts` 配置。
 
 完整操作见 [中文使用说明](docs/USER_GUIDE.md)。
+
+## 按时间整理账号历史
+
+1. 在 ChatGPT 打开「设置 → 数据控制 → 导出数据」，下载并解压账号导出包。[OpenAI 导出说明](https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data)
+2. 打开 Navigator 的「管理收藏 → 智能整理历史」，选择解压目录，或多选全部 `conversations.json` / 编号分卷。附有项目名和链接的 `projects.json` 也可一同选择。[分卷说明](https://help.openai.com/en/articles/9106926-transfer-exported-conversations-between-chatgpt-accounts)
+3. 选全部、最近 7 / 30 / 90 天或自选日期。可按创建时间或最近更新筛选。修改预览中个别文件夹，或选「此次跳过」，再点「确认归类」。确认数量覆盖当前日期范围内的所有分页。
+
+本机分类器按标题相似度匹配内置示例和已有文件夹中的收藏。它使用 TF-IDF 机器学习算法，无需 API 密钥或下载大模型。项目有可识别的归属时，对话可沿用项目分类。标题含义不清时保留在「未分类」。已有标题、星标、标签和手动分类优先保留。
+
+导出反映生成时的账号数据。项目可从项目清单或对话中的项目标识识别；未出现在来源中的空项目无法枚举。缺少项目名时显示短编号，缺少日期的记录可在「全部时间」找到。归类结果在 Navigator 文件夹中查看。
 
 ## 本地数据与备份
 
@@ -98,6 +109,7 @@ npm.cmd run test:drag
 npm.cmd run test:actions
 npm.cmd run test:upgrade
 npm.cmd run test:toolbar
+npm.cmd run test:history
 npm.cmd run package
 ```
 

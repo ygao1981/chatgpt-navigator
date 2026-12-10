@@ -20,8 +20,8 @@ New-Item -ItemType Directory -Path $stage | Out-Null
 foreach ($directory in @('src', 'assets', 'docs')) { Copy-Item -LiteralPath (Join-Path $projectRoot $directory) -Destination (Join-Path $stage $directory) -Recurse }
 foreach ($file in @('manifest.json', 'README.md', 'CHANGELOG.md', 'LICENSE', 'package.json', 'package-lock.json', '.gitignore')) { Copy-Item -LiteralPath (Join-Path $projectRoot $file) -Destination (Join-Path $stage $file) }
 New-Item -ItemType Directory -Path (Join-Path $stage 'tests'), (Join-Path $stage 'scripts') | Out-Null
-foreach ($file in @('fixtures.js', 'model.test.js', 'store.test.js', 'browser.mjs', 'native-popup.mjs', 'drag-refresh.mjs', 'manager-actions.mjs', 'upgrade.mjs')) { Copy-Item -LiteralPath (Join-Path $projectRoot ('tests\' + $file)) -Destination (Join-Path $stage ('tests\' + $file)) }
-foreach ($file in @('check.mjs', 'package.ps1', 'icons.py', 'report.mjs')) { Copy-Item -LiteralPath (Join-Path $projectRoot ('scripts\' + $file)) -Destination (Join-Path $stage ('scripts\' + $file)) }
+foreach ($file in @('fixtures.js', 'model.test.js', 'store.test.js', 'toolbar.test.js', 'browser.mjs', 'native-popup.mjs', 'drag-refresh.mjs', 'manager-actions.mjs', 'upgrade.mjs', 'toolbar.mjs')) { Copy-Item -LiteralPath (Join-Path $projectRoot ('tests\' + $file)) -Destination (Join-Path $stage ('tests\' + $file)) }
+foreach ($file in @('check.mjs', 'package.ps1', 'icons.py', 'report.mjs', 'verify-release.mjs')) { Copy-Item -LiteralPath (Join-Path $projectRoot ('scripts\' + $file)) -Destination (Join-Path $stage ('scripts\' + $file)) }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip)
 $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)

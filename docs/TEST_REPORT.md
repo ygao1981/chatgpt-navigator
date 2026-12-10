@@ -2,6 +2,20 @@
 
 测试日期：2026-12-10。测试使用本项目隔离 Chrome for Testing 配置和合成页面，未登录真实账号，未读取真实聊天。
 
+## 1.0.1 工具栏入口恢复
+
+[RUN] `npm.cmd test`：37/37 通过，其中 6 项为新增工具栏测试。`npm.cmd run check`：9 个运行时 JavaScript 文件、Manifest、权限及网络/注入静态检查通过。
+
+[RUN] 本次完整浏览器主流程最终 18/18 通过，包括收藏、activeTab、管理、导入恢复、重启和扩展重载。[本次结果](test-results/browser-1.0.1.json)。首次运行在最后的未捕获异常检查中发现一条 `Unexpected token '<'`，当时仅记录了消息，无法归因。增加页面 URL 和堆栈记录后重跑未复现，未删掉该异常断言，也未将第一次运行计为通过。该次异常原因仍未知。
+
+[RUN] `npm.cmd run test:toolbar`：4/4 通过。独立 Chrome for Testing 159.0.8154.6 使用原始 CDP 连接，未启用目标自动接管或等待调试器，也未调用 `Runtime.runIfWaitingForDebugger`。正常点击触发、全局弹窗绑定丢失恢复、单标签页绑定丢失恢复均显示 420 × 560 原生弹窗，并聚焦搜索框。恢复没有新增导航标签页，原有收藏与设置完整相同，权限仍为 storage、activeTab。
+
+[RUN] 修复前在隔离配置中通过 `chrome.action.setPopup({popup: ''})` 模拟绑定丢失，再触发工具栏 Action，报错 `Timed out: toolbar click must create the native popup`。加入恢复逻辑后，同一个测试通过。此测试证明恢复机制覆盖该失败状态，不证明用户个人 Chrome 发生过相同的状态变化。[原始结果](test-results/toolbar.json)
+
+[READ] Chrome 指定了 Popup 时不会发送 `action.onClicked`。恢复监听只处理没有弹窗绑定的点击；正常入口继续使用 Manifest 的 `action.default_popup`。[Chrome Action 官方文档](https://developer.chrome.com/docs/extensions/reference/api/action)。主动打开原生弹窗的 `action.openPopup` 从 Chrome 127 起向普通扩展开放；114–126 的失败分支只经接口适配单元测试，未在这些版本的二进制运行。
+
+[UNKNOWN] 用户个人 Chrome 中“页面直接打开正常、工具栏点击无响应”的根因尚未确认。原生窗口控制工具在选择独立测试窗口时报告窗口归属错误，因此没有完成物理鼠标点击验收。原有 Playwright 主流程会恢复被测试驱动暂停的弹窗目标；新的 CDP 测试补充了不暂停的路径，仍不能代替个人 Chrome 的实际点击。
+
 ## 结论与证据范围
 
 [RUN] Node 业务与存储测试 31/31 通过。浏览器主流程 18/18、补充管理操作 6/6、拖拽同步回归 1/1、版本号升级保留 1/1 通过。权限和代码静态检查通过。可以交付本地 V1.0 安装包；真实 ChatGPT 与 Superpower 共存、最低 Chrome 114、未来代码或数据结构升级仍未验证。

@@ -1,6 +1,6 @@
 {
   "name": "chatgpt-navigator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,6 +10,7 @@
     "test:drag": "node tests/drag-refresh.mjs",
     "test:actions": "node tests/manager-actions.mjs",
     "test:upgrade": "node tests/upgrade.mjs",
+    "test:toolbar": "node tests/toolbar.mjs",
     "package": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/package.ps1"
   },
   "engines": {

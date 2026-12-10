@@ -40,6 +40,8 @@
 
 最低声明版本为 Chrome **114**。实际浏览器测试使用 Chrome for Testing 159，未在 Chrome 114 二进制上验收。版本依据见[设计文档](docs/DESIGN.md)，完整结果见[测试报告](docs/TEST_REPORT.md)。本项目尚未发布到 Chrome Web Store。
 
+更新已有安装时，把新版文件放回**原加载目录**，然后在 `chrome://extensions` 点击 Navigator 的“重新加载”，确认版本为 **1.0.1**。不要先卸载或换目录加载，以免丢失原扩展的本地数据。1.0.1 增加工具栏入口恢复：后台启动时重新绑定原生弹窗；绑定丢失时由点击事件恢复并尝试打开。Chrome 114–126 若不能主动打开，恢复后的下一次点击仍使用原生弹窗。[恢复测试与限制](docs/TEST_REPORT.md#101-工具栏入口恢复)
+
 ## 日常使用
 
 - 打开 ChatGPT 项目或对话，点击扩展图标，再点“收藏当前页面”。确认名称、类型、文件夹后保存。已收藏的链接直接进入编辑。
@@ -93,6 +95,7 @@ npm.cmd run test:browser
 npm.cmd run test:drag
 npm.cmd run test:actions
 npm.cmd run test:upgrade
+npm.cmd run test:toolbar
 npm.cmd run package
 ```
 
@@ -101,6 +104,8 @@ npm.cmd run package
 `npm run check` 执行语法检查、Manifest 权限白名单及网络/注入危险 API 静态扫描；原生 JavaScript 项目没有构建或类型编译步骤。`npm test` 为 Node 内置测试。性能记录包括 1000 条模拟收藏和 5 次浏览器实测，不代表硬件无关的延迟保证。完整证据见 [TEST_REPORT.md](docs/TEST_REPORT.md)。
 
 已记录的本地验证包括 31 项业务与存储测试、18 项浏览器主流程、6 项管理操作，以及拖拽同步和版本号升级副本检查。这些结果不等于远程 CI、真实账号或 Superpower 共存验收。
+
+1.0.1 新增 6 项工具栏单元测试（总计 37 项）和 4 项工具栏浏览器回归。新的工具栏测试不暂停或恢复弹窗目标，覆盖正常入口、全局绑定丢失、标签页绑定丢失及数据保留；仍通过 CDP 触发，不等同于用户个人 Chrome 的鼠标验收。
 
 `npm.cmd run package` 在 `release/` 生成可加载目录、版本 ZIP 和 SHA-256 校验文件。发布包采用明确文件清单，不包含 node_modules、浏览器、测试配置、用户数据或凭证。GitHub 的项目 ZIP 可直接解压加载，不必先运行打包命令。
 

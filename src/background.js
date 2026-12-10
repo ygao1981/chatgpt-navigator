@@ -1,6 +1,8 @@
 import {createStore} from './lib/store.js';
 import {NavigatorError, isChatGPTUrl, parseChatGPTUrl} from './lib/url-parser.js';
+import {installToolbar} from './lib/toolbar.js';
 
+installToolbar(chrome);
 const store = createStore(chrome.storage.local);
 async function handle(message) {
   switch (message.action) {

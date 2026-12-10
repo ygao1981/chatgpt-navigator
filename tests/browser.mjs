@@ -13,8 +13,8 @@ await mkdir(out, {recursive: true}); await mkdir('docs/screenshots', {recursive:
 const executablePath = process.env.NAVIGATOR_CHROMIUM ?? path.join(root, '.browsers/chromium-1255/chrome-win64/chrome.exe');
 const profile = path.join(out, `test-profile-${Date.now()}`);
 const options = {executablePath, channel: 'chromium', headless: false, args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`, '--enable-unsafe-extension-debugging', '--no-first-run', '--disable-background-networking'], viewport: {width: 1280, height: 900}, acceptDownloads: true};
-let context; let worker; let manager; let session; let id; const errors = []; const externalRequests = [];
-const report = {date: new Date().toISOString(), environment: {os: `${os.platform()} ${os.release()}`, cpu: os.cpus()[0].model.trim(), logicalCPUs: os.cpus().length, RAMGiB: Math.round(os.totalmem() / 1024 ** 3), freeRAMGiB: Math.round(os.freemem() / 1024 ** 3), node: process.version, playwright: JSON.parse(await readFile('node_modules/playwright/package.json', 'utf8')).version}, tests: [], performance: {}, errors, externalRequests, profile};
+let context; let worker; let manager; let session; let id; const errors = []; const errorDetails = []; const externalRequests = [];
+const report = {date: new Date().toISOString(), environment: {os: `${os.platform()} ${os.release()}`, cpu: os.cpus()[0].model.trim(), logicalCPUs: os.cpus().length, RAMGiB: Math.round(os.totalmem() / 1024 ** 3), freeRAMGiB: Math.round(os.freemem() / 1024 ** 3), node: process.version, playwright: JSON.parse(await readFile('node_modules/playwright/package.json', 'utf8')).version}, tests: [], performance: {}, errors, errorDetails, externalRequests, profile};
 async function check(name, work) {
   const start = performance.now();
   try { await work(); report.tests.push({name, status: 'PASS', ms: +(performance.now() - start).toFixed(2)}); console.log(`PASS ${name}`); }
@@ -28,7 +28,7 @@ async function command(page, cmd) {
 async function attach() {
   worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker'); id = new URL(worker.url()).hostname;
   session = await context.browser().newBrowserCDPSession();
-  context.on('page', page => { page.on('pageerror', error => errors.push(error.message)); });
+  context.on('page', page => { page.on('pageerror', error => {errors.push(error.message); errorDetails.push({page: page.url(), stack: error.stack});}); });
   context.on('request', request => {
     if (/^https?:/u.test(request.url())) {
       let fromExtension = false;

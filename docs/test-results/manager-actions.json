@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Real Chrome quota rejection preserves both state and recovery keys",
+    "status": "PASS"
+  },
+  {
+    "name": "Star toggles and independent drag sorting keep folder order intact",
+    "status": "PASS"
+  },
+  {
+    "name": "Tag manager rename and confirmed removal leave bookmarks intact",
+    "status": "PASS"
+  },
+  {
+    "name": "Settings persist theme, open mode and system theme selection",
+    "status": "PASS"
+  },
+  {
+    "name": "Folder deletion can preserve contents in inbox or remove navigation records",
+    "status": "PASS"
+  },
+  {
+    "name": "Batch deletion can be cancelled, then requires explicit confirmation",
+    "status": "PASS"
+  }
+]

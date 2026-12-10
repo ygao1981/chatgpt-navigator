@@ -1,0 +1,196 @@
+TAP version 13
+# Subtest: only exact official HTTPS host is accepted
+ok 1 - only exact official HTTPS host is accepted
+  ---
+  duration_ms: 2.6245
+  type: 'test'
+  ...
+# Subtest: URL type hints handle conversations, projects, nested conversations and GPTs
+ok 2 - URL type hints handle conversations, projects, nested conversations and GPTs
+  ---
+  duration_ms: 0.7653
+  type: 'test'
+  ...
+# Subtest: conservative normalization preserves parameters, fragments and distinct routes
+ok 3 - conservative normalization preserves parameters, fragments and distinct routes
+  ---
+  duration_ms: 0.5681
+  type: 'test'
+  ...
+# Subtest: default data and supported migration are valid, stable and non-mutating
+ok 4 - default data and supported migration are valid, stable and non-mutating
+  ---
+  duration_ms: 2.5977
+  type: 'test'
+  ...
+# Subtest: bookmark CRUD, manual types, tag deduplication and duplicate protection
+ok 5 - bookmark CRUD, manual types, tag deduplication and duplicate protection
+  ---
+  duration_ms: 11.5179
+  type: 'test'
+  ...
+# Subtest: invalid bookmark fields and URL changes cannot overwrite good data
+ok 6 - invalid bookmark fields and URL changes cannot overwrite good data
+  ---
+  duration_ms: 1.4707
+  type: 'test'
+  ...
+# Subtest: folder create, rename, color, nesting and moving
+ok 7 - folder create, rename, color, nesting and moving
+  ---
+  duration_ms: 1.6131
+  type: 'test'
+  ...
+# Subtest: folder self, cyclic, invalid parent and protected inbox are rejected
+ok 8 - folder self, cyclic, invalid parent and protected inbox are rejected
+  ---
+  duration_ms: 0.9793
+  type: 'test'
+  ...
+# Subtest: deep folder trees validate and traverse without recursive call stack
+ok 9 - deep folder trees validate and traverse without recursive call stack
+  ---
+  duration_ms: 10.4643
+  type: 'test'
+  ...
+# Subtest: delete subtree can preserve bookmarks or remove only local records
+ok 10 - delete subtree can preserve bookmarks or remove only local records
+  ---
+  duration_ms: 1.5463
+  type: 'test'
+  ...
+# Subtest: bookmark and independent star reordering persist, including bulk moves
+ok 11 - bookmark and independent star reordering persist, including bulk moves
+  ---
+  duration_ms: 1.4999
+  type: 'test'
+  ...
+# Subtest: search handles Chinese, case-insensitive English, tags, ancestor folders and filters
+ok 12 - search handles Chinese, case-insensitive English, tags, ancestor folders and filters
+  ---
+  duration_ms: 0.8202
+  type: 'test'
+  ...
+# Subtest: recent visits record only command opens, return 10 unique bookmarks, clear independently
+ok 13 - recent visits record only command opens, return 10 unique bookmarks, clear independently
+  ---
+  duration_ms: 17.2286
+  type: 'test'
+  ...
+# Subtest: JSON roundtrip preserves folders, metadata, settings, star and history order
+ok 14 - JSON roundtrip preserves folders, metadata, settings, star and history order
+  ---
+  duration_ms: 27.6138
+  type: 'test'
+  ...
+# Subtest: merge remaps colliding IDs and deep parents, skips existing URLs without overwriting
+ok 15 - merge remaps colliding IDs and deep parents, skips existing URLs without overwriting
+  ---
+  duration_ms: 0.8356
+  type: 'test'
+  ...
+# Subtest: merge reuses matching full folder paths and preserves star order
+ok 16 - merge reuses matching full folder paths and preserves star order
+  ---
+  duration_ms: 0.7638
+  type: 'test'
+  ...
+# Subtest: merge retains incoming sibling folder order even when records are shuffled
+ok 17 - merge retains incoming sibling folder order even when records are shuffled
+  ---
+  duration_ms: 0.277
+  type: 'test'
+  ...
+# Subtest: replace import checks revision and validates before changing data
+ok 18 - replace import checks revision and validates before changing data
+  ---
+  duration_ms: 0.507
+  type: 'test'
+  ...
+# Subtest: invalid JSON, hostile references and wrong field types reject the whole backup
+ok 19 - invalid JSON, hostile references and wrong field types reject the whole backup
+  ---
+  duration_ms: 1.0225
+  type: 'test'
+  ...
+# Subtest: untrusted names remain plain data and prototype keys never pollute global objects
+ok 20 - untrusted names remain plain data and prototype keys never pollute global objects
+  ---
+  duration_ms: 0.2196
+  type: 'test'
+  ...
+# Subtest: tag rename and deletion update only metadata and check destructive revisions
+ok 21 - tag rename and deletion update only metadata and check destructive revisions
+  ---
+  duration_ms: 0.5344
+  type: 'test'
+  ...
+# Subtest: UI state updates preserve unrelated fields and reject invalid settings
+ok 22 - UI state updates preserve unrelated fields and reject invalid settings
+  ---
+  duration_ms: 0.5095
+  type: 'test'
+  ...
+# Subtest: revision overflow is rejected before replace or merge can persist an invalid state
+ok 23 - revision overflow is rejected before replace or merge can persist an invalid state
+  ---
+  duration_ms: 0.2883
+  type: 'test'
+  ...
+# Subtest: missing state initializes only on first successful write
+ok 24 - missing state initializes only on first successful write
+  ---
+  duration_ms: 35.3803
+  type: 'test'
+  ...
+# Subtest: 100 overlapping commands from simulated pages are serialized without loss
+ok 25 - 100 overlapping commands from simulated pages are serialized without loss
+  ---
+  duration_ms: 2857.0923
+  type: 'test'
+  ...
+# Subtest: failed command does not poison the queue or clobber successful edits
+ok 26 - failed command does not poison the queue or clobber successful edits
+  ---
+  duration_ms: 74.1927
+  type: 'test'
+  ...
+# Subtest: storage failure rejects success and preserves previous committed data
+ok 27 - storage failure rejects success and preserves previous committed data
+  ---
+  duration_ms: 76.4614
+  type: 'test'
+  ...
+# Subtest: worker recreation reads persisted data and never uses an old memory snapshot
+ok 28 - worker recreation reads persisted data and never uses an old memory snapshot
+  ---
+  duration_ms: 78.2705
+  type: 'test'
+  ...
+# Subtest: invalid and future-version storage are retained, writes are blocked, raw export remains possible
+ok 29 - invalid and future-version storage are retained, writes are blocked, raw export remains possible
+  ---
+  duration_ms: 136.8774
+  type: 'test'
+  ...
+# Subtest: recovery preserves all original values and fails atomically on quota
+ok 30 - recovery preserves all original values and fails atomically on quota
+  ---
+  duration_ms: 93.8153
+  type: 'test'
+  ...
+# Subtest: queued independent settings patches and bookmark commands preserve every field
+ok 31 - queued independent settings patches and bookmark commands preserve every field
+  ---
+  duration_ms: 93.4317
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 31
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3682.3667

@@ -1,0 +1,87 @@
+{
+  "diagnosticOnly": true,
+  "elapsedWithProfilerMs": 649,
+  "metrics": {
+    "LayoutDuration": 0.155508,
+    "RecalcStyleDuration": 0.082496,
+    "ScriptDuration": 0.000151,
+    "TaskDuration": 0.580837
+  },
+  "sampled": [
+    {
+      "fn": "(program)",
+      "url": "",
+      "samples": 223
+    },
+    {
+      "fn": "(idle)",
+      "url": "",
+      "samples": 58
+    },
+    {
+      "fn": "replaceChildren",
+      "url": "",
+      "samples": 17
+    },
+    {
+      "fn": "setAttribute",
+      "url": "",
+      "samples": 11
+    },
+    {
+      "fn": "setAttribute",
+      "url": "",
+      "samples": 11
+    },
+    {
+      "fn": "append",
+      "url": "",
+      "samples": 6
+    },
+    {
+      "fn": "renderTable",
+      "url": "manager/app.js",
+      "samples": 5
+    },
+    {
+      "fn": "setUninstallURL",
+      "url": "",
+      "samples": 4
+    },
+    {
+      "fn": "setUninstallURL",
+      "url": "",
+      "samples": 4
+    },
+    {
+      "fn": "createElement",
+      "url": "",
+      "samples": 4
+    },
+    {
+      "fn": "(garbage collector)",
+      "url": "",
+      "samples": 3
+    },
+    {
+      "fn": "createElementNS",
+      "url": "",
+      "samples": 3
+    },
+    {
+      "fn": "el",
+      "url": "lib/ui.js",
+      "samples": 3
+    },
+    {
+      "fn": "append",
+      "url": "",
+      "samples": 2
+    },
+    {
+      "fn": "",
+      "url": "",
+      "samples": 1
+    }
+  ]
+}

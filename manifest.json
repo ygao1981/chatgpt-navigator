@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "ChatGPT Navigator · 导航助手",
+  "short_name": "ChatGPT Navigator",
+  "version": "1.0.0",
+  "description": "本地收藏、分类和快速打开 ChatGPT 项目与对话。无页面注入，无云端同步。",
+  "minimum_chrome_version": "114",
+  "permissions": ["storage", "activeTab"],
+  "action": {
+    "default_title": "ChatGPT Navigator",
+    "default_popup": "src/popup/index.html",
+    "default_icon": {"16": "assets/icons/icon16.png", "32": "assets/icons/icon32.png"}
+  },
+  "icons": {"16": "assets/icons/icon16.png", "32": "assets/icons/icon32.png", "48": "assets/icons/icon48.png", "128": "assets/icons/icon128.png"},
+  "background": {"service_worker": "src/background.js", "type": "module"},
+  "commands": {"_execute_action": {}},
+  "content_security_policy": {"extension_pages": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"}
+}

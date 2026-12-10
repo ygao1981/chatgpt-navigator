@@ -1,0 +1,5 @@
+
+> chatgpt-navigator@1.0.0 test:drag
+> node tests/drag-refresh.mjs
+
+PASS: concurrent storage refresh retains active drag DOM and renders after dragend.

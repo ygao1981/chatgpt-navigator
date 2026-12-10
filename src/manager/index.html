@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>收藏管理 · ChatGPT Navigator</title><link rel="stylesheet" href="../shared.css"><link rel="stylesheet" href="styles.css"><script type="module" src="app.js"></script></head>
+<body>
+  <header class="manager-header"><div class="manager-brand"><img src="../../assets/icons/icon32.png" width="28" height="28" alt=""><div><h1>ChatGPT Navigator</h1><p>收藏管理</p></div></div><div class="header-actions"><button id="export" class="text-button">导出备份</button><button id="import" class="text-button">导入备份</button><button id="settings" class="icon-button" title="设置" aria-label="设置"></button><button id="add-bookmark" class="primary inline-icon">添加收藏</button></div></header>
+  <div class="manager-shell">
+    <aside class="sidebar" aria-label="收藏分类">
+      <button id="all-bookmarks" class="sidebar-all"></button>
+      <div class="sidebar-heading"><span>我的文件夹</span><button id="add-folder" class="icon-button" title="新建文件夹" aria-label="新建文件夹"></button></div>
+      <div id="folder-tree"></div>
+      <div class="sidebar-heading"><span>标签</span><button id="manage-tags" class="icon-button" title="管理标签" aria-label="管理标签"></button></div><div id="tag-list" class="tag-list"></div>
+      <div class="sidebar-note"><span id="privacy-icon"></span><span>只存链接，留在本机</span></div>
+    </aside>
+    <main class="manager-main">
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <div id="recovery" class="recovery" hidden><h2>原始数据已保留</h2><p>先导出原始数据，再选择有效备份恢复。恢复会替换当前数据，并在本机保留损坏原件；空间不足时不会覆盖。</p><button id="export-raw" class="secondary">导出原始数据</button><button id="recover" class="secondary">从有效备份恢复</button></div>
+      <div class="collection-heading"><div class="collection-title"><p id="breadcrumb">我的收藏</p><h2 id="collection-title">全部收藏</h2><p id="collection-count">正在读取本地收藏…</p></div><div id="folder-actions" class="button-group"></div></div>
+      <div class="list-tools"><label class="search-box"><span id="search-icon"></span><input id="search" type="search" placeholder="搜索收藏、文件夹或标签" aria-label="搜索收藏" autocomplete="off"></label><nav id="filters" class="filter-tabs" aria-label="收藏类型"></nav></div>
+      <div id="selection-bar" class="selection-bar" hidden><span id="selection-count"></span><button id="batch-move" class="secondary">移动到文件夹</button><button id="batch-delete" class="text-button danger">删除所选</button><button id="clear-selection" class="text-button">取消选择</button></div>
+      <div id="active-tag" class="active-tag" hidden></div>
+      <div id="list" class="bookmark-list"></div>
+      <footer class="manager-footer"><span id="total-count"></span><span>拖动条目调整顺序或移入文件夹；也可使用条目菜单。</span><button id="recent" class="text-button">最近访问</button></footer>
+    </main>
+  </div>
+  <input id="import-file" class="sr-only" type="file" accept=".json,application/json" aria-label="选择备份文件">
+</body></html>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ChatGPT Navigator</title><link rel="stylesheet" href="../shared.css"><link rel="stylesheet" href="styles.css"><script type="module" src="app.js"></script></head>
+<body>
+  <header class="popup-header">
+    <div class="brand"><img src="../../assets/icons/icon32.png" width="25" height="25" alt=""><div><h1>ChatGPT Navigator</h1><p>对话与项目导航</p></div></div>
+    <div class="button-group"><button id="theme" class="icon-button" title="切换外观" aria-label="切换外观"></button><button id="settings" class="icon-button" title="设置" aria-label="设置"></button></div>
+  </header>
+  <div class="popup-tools">
+    <label class="search-box"><span id="search-icon"></span><input id="search" type="search" placeholder="搜索项目、对话、文件夹…" aria-label="搜索收藏" autocomplete="off" autofocus><kbd>/</kbd></label>
+    <div class="save-bar"><button id="save-current" class="save-current"><span id="save-icon"></span><span id="save-label">收藏当前页面</span></button><button id="manual-add" class="manual-add icon-button" title="手动添加链接" aria-label="手动添加链接"></button></div>
+    <div id="current-hint" class="current-hint" hidden></div>
+    <nav id="filters" class="filter-tabs" aria-label="收藏类型"></nav>
+  </div>
+  <main id="navigation" class="navigation" aria-label="本地收藏"><div class="empty">正在读取本地收藏…</div></main>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <footer class="popup-footer"><span class="local-label" id="local-label"></span><button id="manage" class="text-button"></button></footer>
+</body></html>

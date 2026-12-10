@@ -12,12 +12,13 @@ const root = process.cwd(); const out = path.join(root, 'output/playwright');
 await mkdir(out, {recursive: true}); await mkdir('docs/screenshots', {recursive: true});
 const executablePath = process.env.NAVIGATOR_CHROMIUM ?? path.join(root, '.browsers/chromium-1255/chrome-win64/chrome.exe');
 const profile = path.join(out, `test-profile-${Date.now()}`);
-const options = {executablePath, channel: 'chromium', headless: false, args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`, '--enable-unsafe-extension-debugging', '--no-first-run', '--disable-background-networking'], viewport: {width: 1280, height: 900}, acceptDownloads: true};
-let context; let worker; let manager; let session; let id; const errors = []; const errorDetails = []; const externalRequests = [];
-const report = {date: new Date().toISOString(), environment: {os: `${os.platform()} ${os.release()}`, cpu: os.cpus()[0].model.trim(), logicalCPUs: os.cpus().length, RAMGiB: Math.round(os.totalmem() / 1024 ** 3), freeRAMGiB: Math.round(os.freemem() / 1024 ** 3), node: process.version, playwright: JSON.parse(await readFile('node_modules/playwright/package.json', 'utf8')).version}, tests: [], performance: {}, errors, errorDetails, externalRequests, profile};
+const options = {executablePath, channel: 'chromium', headless: process.env.NAVIGATOR_HEADLESS === '1', args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`, '--enable-unsafe-extension-debugging', '--no-first-run', '--disable-background-networking', '--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost', ...(process.env.NAVIGATOR_HEADLESS === '1' ? ['--screen-info={1600x1200 devicePixelRatio=1.0}'] : [])], viewport: {width: 1280, height: 900}, acceptDownloads: true};
+let context; let worker; let manager; let session; let id; let activeCheck = 'startup'; const errors = []; const errorDetails = []; const externalRequests = [];
+const report = {date: new Date().toISOString(), environment: {os: `${os.platform()} ${os.release()}`, cpu: os.cpus()[0].model.trim(), logicalCPUs: os.cpus().length, RAMGiB: Math.round(os.totalmem() / 1024 ** 3), freeRAMGiB: Math.round(os.freemem() / 1024 ** 3), node: process.version, playwright: JSON.parse(await readFile('node_modules/playwright/package.json', 'utf8')).version, headless: options.headless}, tests: [], performance: {}, errors, errorDetails, externalRequests, profile};
 async function check(name, work) {
+  activeCheck = name;
   const start = performance.now();
-  try { await work(); report.tests.push({name, status: 'PASS', ms: +(performance.now() - start).toFixed(2)}); console.log(`PASS ${name}`); }
+  try { await work(); assert.deepEqual(errors, [], `Unhandled page error during ${name}`); report.tests.push({name, status: 'PASS', ms: +(performance.now() - start).toFixed(2)}); console.log(`PASS ${name}`); }
   catch (error) { report.tests.push({name, status: 'FAIL', message: error.message}); throw error; }
 }
 async function state() { return worker.evaluate(async () => (await chrome.storage.local.get('navigatorState')).navigatorState); }
@@ -28,7 +29,7 @@ async function command(page, cmd) {
 async function attach() {
   worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker'); id = new URL(worker.url()).hostname;
   session = await context.browser().newBrowserCDPSession();
-  context.on('page', page => { page.on('pageerror', error => {errors.push(error.message); errorDetails.push({page: page.url(), stack: error.stack});}); });
+  context.on('page', page => { page.on('pageerror', error => {const url = new URL(page.url()); const source = url.origin + url.pathname; errors.push(error.message); errorDetails.push({page: source, check: activeCheck, stack: error.stack}); console.log(`PAGE ERROR during ${activeCheck}: ${source}: ${error.message}`);}); });
   context.on('request', request => {
     if (/^https?:/u.test(request.url())) {
       let fromExtension = false;
@@ -89,7 +90,7 @@ try {
     await popup.key('Enter').catch(error => { if (!/closed|timeout|session|target/iu.test(error.message)) throw error; });
     await synthetic.waitForURL('https://chatgpt.com/g/g-p-synthetic/project');
     await waitUntil(async () => Boolean((await state()).bookmarks.find(b => b.id === firstId).lastOpenedAt), 'recent visit committed');
-    const targets = (await session.send('Target.getTargets', {filter: [{}]})).targetInfos; assert.equal(targets.some(t => t.targetId === popup.targetId), false);
+    await waitUntil(async () => !(await session.send('Target.getTargets', {filter: [{}]})).targetInfos.some(t => t.targetId === popup.targetId), 'popup closes after opening bookmark');
   });
   await check('Non-ChatGPT current page is preserved and bookmark opens in a new tab', async () => {
     const other = await context.newPage(); await other.goto('https://example.test/unrelated');
@@ -217,7 +218,12 @@ try {
     report.performance.notes = 'End-to-end browser automation wall time, including CDP/Playwright roundtrips and repaint/storage waits; not a pure rendering benchmark. Shared workstation load uncontrolled. No speedup comparison or guaranteed latency claimed. Fixture has 1000 records and 6 folders; deep-folder behavior is tested separately.';
   });
   await check('Browser restart preserves data; runtime reload keeps V1 schema intact', async () => {
-    const before = await state(); await context.close(); context = await chromium.launchPersistentContext(profile, options); await attach(); manager = await managerPage();
+    // Session restore starts before a new context can install request routes.
+    // Keep only local test pages in the isolated browser's restored session.
+    for (const page of context.pages()) if (/^https?:/u.test(page.url())) await page.close();
+    const before = await state(); await context.close(); context = await chromium.launchPersistentContext(profile, options);
+    assert.ok(context.pages().every(page => !/^https?:/u.test(page.url())), 'isolated restart must not restore external pages before routes');
+    await attach(); manager = await managerPage();
     assert.deepEqual(await state(), before);
     // Normal reload uses Chrome's real extension lifecycle, not a store mock.
     const reloadStarted = worker.evaluate(() => chrome.runtime.reload()).catch(() => {}); await reloadStarted;

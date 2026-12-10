@@ -1,0 +1,94 @@
+{
+  "version": "1.0.1",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "declaredPopup": "src/popup/index.html",
+  "tests": [
+    {
+      "name": "候选修复（内嵌图标）",
+      "pending": false,
+      "first": {
+        "ms": 585,
+        "views": [
+          {
+            "path": "/output/toolbar-diagnostic/candidate/src/popup/index.html",
+            "ready": "interactive",
+            "focus": false,
+            "activeTag": "BODY",
+            "width": 420,
+            "height": 560,
+            "appReady": false,
+            "externalUses": 0,
+            "resources": []
+          }
+        ]
+      },
+      "last": {
+        "ms": 1551,
+        "views": [
+          {
+            "path": "/output/toolbar-diagnostic/candidate/src/popup/index.html",
+            "ready": "complete",
+            "focus": true,
+            "activeTag": "INPUT",
+            "width": 420,
+            "height": 560,
+            "appReady": true,
+            "externalUses": 0,
+            "resources": []
+          }
+        ]
+      },
+      "stable": true,
+      "openResolved": true,
+      "visibleAtEnd": true,
+      "elapsedMs": 1551,
+      "outcome": "弹窗已打开并保持显示"
+    },
+    {
+      "name": "Navigator 原始弹窗",
+      "pending": false,
+      "first": {
+        "ms": 346,
+        "views": [
+          {
+            "path": "/src/popup/index.html",
+            "ready": "interactive",
+            "focus": false,
+            "activeTag": "BODY",
+            "width": 420,
+            "height": 560,
+            "appReady": false,
+            "externalUses": 6,
+            "resources": []
+          }
+        ]
+      },
+      "last": {
+        "ms": 8032,
+        "views": [
+          {
+            "path": "/src/popup/index.html",
+            "ready": "interactive",
+            "focus": false,
+            "activeTag": "INPUT",
+            "width": 420,
+            "height": 560,
+            "appReady": true,
+            "externalUses": 10,
+            "resources": []
+          }
+        ]
+      },
+      "openResolved": false,
+      "error": "原生弹窗加载超过 8 秒",
+      "elapsedMs": 8033,
+      "outcome": "观察到弹窗，但未保持显示"
+    }
+  ],
+  "currentPopup": "chrome-extension://gffokgbgcinbeiilfdnaogkeclkcjdgm/src/popup/index.html",
+  "globalPopup": "chrome-extension://gffokgbgcinbeiilfdnaogkeclkcjdgm/src/popup/index.html",
+  "actionEnabled": true,
+  "toolbar": {
+    "isOnToolbar": false
+  }
+}

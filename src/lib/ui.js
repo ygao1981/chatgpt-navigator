@@ -9,11 +9,46 @@ export function el(tag, className = '', text) {
   if (text !== undefined) node.textContent = text;
   return node;
 }
+// Inline geometry keeps icon resource loading out of the native popup load event.
+const ICON_SHAPES = {
+  "bookmark": [["path",{"d":"M6 20V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v15l-6-4z"}]],
+  "plus": [["path",{"d":"M12 5v14M5 12h14"}]],
+  "folder": [["path",{"d":"M3 7V5a1 1 0 0 1 1-1h5l2 3h9a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zm0 3h18"}]],
+  "project": [["path",{"d":"M3 7V5a1 1 0 0 1 1-1h5l2 3h9v13H3zM7 15v-3m5 5v-6m5 4v-3"}]],
+  "chat": [["path",{"d":"M20 15a3 3 0 0 1-3 3H9l-5 3V6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3zM8 8h8m-8 4h5"}]],
+  "gpt": [["path",{"d":"m12 3 3 6 6 3-6 3-3 6-3-6-6-3 6-3z"}]],
+  "star": [["path",{"d":"m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"}]],
+  "moon": [["path",{"d":"M20.9 13a9 9 0 0 1-10-10A9 9 0 1 0 20.9 13z"}]],
+  "sun": [["circle",{"cx":"12","cy":"12","r":"4"}],["path",{"d":"M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"}]],
+  "search": [["circle",{"cx":"10.5","cy":"10.5","r":"6.5"}],["path",{"d":"m16 16 4.5 4.5"}]],
+  "settings": [["path",{"d":"m10 3-.7 2.5-2 .9L5 6l-2 3 1.7 1.8v2.4L3 15l2 3 2.3-.4 2 .9L10 21h4l.7-2.5 2-.9 2.3.4 2-3-1.7-1.8v-2.4L21 9l-2-3-2.3.4-2-.9L14 3z"}],["circle",{"cx":"12","cy":"12","r":"3"}]],
+  "shield": [["path",{"d":"m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6zM9 12l2 2 4-5"}]],
+  "chevron": [["path",{"d":"m9 5 7 7-7 7"}]],
+  "more": [["circle",{"cx":"5","cy":"12","r":"1"}],["circle",{"cx":"12","cy":"12","r":"1"}],["circle",{"cx":"19","cy":"12","r":"1"}]],
+  "external": [["path",{"d":"M14 3h7v7m0-7L10 14M10 3H4v17h17v-6"}]],
+  "copy": [["rect",{"x":"8","y":"8","width":"12","height":"13","rx":"1"}],["path",{"d":"M16 8V3H3v13h5"}]],
+  "clock": [["circle",{"cx":"12","cy":"12","r":"9"}],["path",{"d":"M12 7v5l4 2"}]],
+  "download": [["path",{"d":"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"}]],
+  "upload": [["path",{"d":"M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"}]],
+  "trash": [["path",{"d":"M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"}]],
+  "tag": [["path",{"d":"M3 3h9l9 9-9 9-9-9z"}],["circle",{"cx":"8","cy":"8","r":"1"}]],
+  "edit": [["path",{"d":"m15 3 6 6-12 12H3v-6zM12 6l6 6"}]],
+  "close": [["path",{"d":"m6 6 12 12M6 18 18 6"}]],
+  "up": [["path",{"d":"m6 14 6-6 6 6"}]],
+  "down": [["path",{"d":"m6 10 6 6 6-6"}]],
+  "grip": [["path",{"d":"M8 5h.01M16 5h.01M8 12h.01M16 12h.01M8 19h.01M16 19h.01","stroke-width":"3"}]],
+  "check": [["path",{"d":"m5 12 4 4L19 6"}]]
+};
+
 export function icon(name) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.classList.add('icon'); svg.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', chrome.runtime.getURL(`assets/icons/symbols.svg#${name}`)); svg.append(use);
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.classList.add('icon'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', '0 0 24 24');
+  for (const [tag, attributes] of Object.hasOwn(ICON_SHAPES, name) ? ICON_SHAPES[name] : []) {
+    const child = document.createElementNS(ns, tag);
+    for (const [key, value] of Object.entries(attributes)) child.setAttribute(key, value);
+    svg.append(child);
+  }
   return svg;
 }
 export function button(label, onClick, {className = 'secondary', iconName, title} = {}) {

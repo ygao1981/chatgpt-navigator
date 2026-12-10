@@ -7,15 +7,17 @@ import {fixture} from './fixtures.js';
 // Use a raw browser connection: never auto-attach or pause a popup target.
 const root = process.cwd(); const out = path.join(root, 'output/playwright');
 const profile = path.join(out, `toolbar-profile-${Date.now()}`);
+const headless = process.env.NAVIGATOR_HEADLESS === '1';
 await mkdir(profile, {recursive: true});
 const processHandle = spawn(process.env.NAVIGATOR_CHROMIUM ?? path.join(root, '.browsers/chromium-1255/chrome-win64/chrome.exe'), [
   `--user-data-dir=${profile}`, `--load-extension=${root}`, `--disable-extensions-except=${root}`,
+  ...(headless ? ['--headless=new', '--screen-info={1600x1200 devicePixelRatio=1.0}'] : []),
   '--remote-debugging-port=0', '--enable-unsafe-extension-debugging', '--no-first-run',
-  '--no-default-browser-check', '--disable-background-networking', 'about:blank'
+  '--no-default-browser-check', '--disable-background-networking', '--window-size=1280,1000', 'about:blank'
 ], {stdio: 'ignore'});
 let socket; let launchError; const targetEvents = []; processHandle.on('error', error => {launchError = error;});
 const pending = new Map(); let nextId = 0;
-const report = {date: new Date().toISOString(), profile: path.relative(root, profile), tests: [], limitations: ['CDP action trigger, not a physical mouse click', 'isolated Chrome for Testing, not the user Chrome profile']};
+const report = {date: new Date().toISOString(), profile: path.relative(root, profile), headless, tests: [], limitations: ['CDP action trigger, not a physical mouse click', 'isolated Chrome for Testing, not the user Chrome profile']};
 async function until(read, label, timeout = 10000) {
   const start = Date.now();
   while (Date.now() - start < timeout) {
@@ -80,9 +82,9 @@ try {
     const target = await until(async () => (await targets()).find(t => !before.has(t.targetId) && t.url === popupUrl), 'toolbar click must create the native popup');
     const {sessionId} = await send('Target.attachToTarget', {targetId: target.targetId, flatten: true});
     const visible = await until(async () => {
-      const state = await evaluate(sessionId, '({body:document.body?.innerText,focus:document.activeElement?.id,width:innerWidth,height:innerHeight})');
-      return state?.body?.includes('管理收藏') && !state.body.includes('正在读取') && state;
-    }, 'popup ready without debugger resume');
+      const state = await evaluate(sessionId, '({ready:document.readyState,body:document.body?.innerText,focus:document.activeElement?.id,width:innerWidth,height:innerHeight})');
+      return state?.ready === 'complete' && state.body?.includes('管理收藏') && !state.body.includes('正在读取') && state;
+    }, 'native popup must finish loading without debugger resume');
     assert.deepEqual({width: visible.width, height: visible.height}, {width: 420, height: 560});
     assert.equal(visible.focus, 'search');
     return {target, sessionId};
@@ -93,6 +95,21 @@ try {
   }
   await check('normal toolbar action renders without debugger resume', async () => {
     const popup = await open(); await close(popup);
+  });
+  await check('all icons render their geometry without external resource dependencies', async () => {
+    const popup = await open(); const source = await readFile(path.join(root, 'assets/icons/symbols.svg'), 'utf8');
+    const icons = await evaluate(popup.sessionId, `(async()=>{
+      const {icon}=await import('../lib/ui.js');
+      const source=new DOMParser().parseFromString(${JSON.stringify(source)},'image/svg+xml');
+      const shape=n=>({tag:n.localName,attributes:Object.fromEntries([...n.attributes].map(a=>[a.name,a.value]).sort((a,b)=>a[0].localeCompare(b[0])))});
+      return [...source.querySelectorAll('symbol')].map(symbol=>{
+        const rendered=icon(symbol.id);
+        return {name:symbol.id,expected:[...symbol.children].map(shape),actual:[...rendered.children].map(shape),resources:[...rendered.querySelectorAll('[href],[src]')].map(n=>n.getAttribute('href')??n.getAttribute('src'))};
+      });
+    })()`);
+    assert.equal(icons.length, 27);
+    for (const icon of icons) {assert.deepEqual(icon.resources, [], `${icon.name}: icon must not wait for another resource`); assert.deepEqual(icon.actual, icon.expected, `${icon.name}: geometry must match`);}
+    await close(popup);
   });
   await check('missing global popup binding recovers on the same action click', async () => {
     await run("chrome.action.setPopup({popup:''})");

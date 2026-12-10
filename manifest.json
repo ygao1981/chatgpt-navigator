@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "ChatGPT Navigator · 导航助手",
   "short_name": "ChatGPT Navigator",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "本地收藏、分类和快速打开 ChatGPT 项目与对话。无页面注入，无云端同步。",
   "minimum_chrome_version": "114",
   "permissions": ["storage", "activeTab"],

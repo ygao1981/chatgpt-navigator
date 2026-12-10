@@ -49,7 +49,7 @@ export async function openNativePopup(context, browserSession, extensionId, page
     return response.result.value;
   }
   await send('Runtime.runIfWaitingForDebugger'); await send('Page.enable'); await send('Runtime.enable');
-  await waitUntil(() => evaluate("Boolean(document.querySelector('#search') && !document.querySelector('#navigation')?.textContent.includes('正在读取'))"), 'native popup ready');
+  await waitUntil(() => evaluate("Boolean(document.readyState === 'complete' && document.querySelector('#search') && !document.querySelector('#navigation')?.textContent.includes('正在读取'))"), 'native popup fully loaded');
   return {
     targetId: target.targetId, evaluate, send,
     click: selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`),

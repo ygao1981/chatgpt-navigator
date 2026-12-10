@@ -1,0 +1,226 @@
+{
+  "date": "2026-12-10T06:12:02.579Z",
+  "environment": {
+    "os": "win32 10.0.19045",
+    "cpu": "AMD Ryzen 7 5800H with Radeon Graphics",
+    "logicalCPUs": 16,
+    "RAMGiB": 32,
+    "freeRAMGiB": 9,
+    "node": "v24.7.0",
+    "playwright": "1.65.2",
+    "headless": true,
+    "chromium": "159.0.8154.6"
+  },
+  "tests": [
+    {
+      "name": "MV3 loads, empty manager renders, minimal permissions and no default shortcut",
+      "status": "PASS",
+      "ms": 15.12
+    },
+    {
+      "name": "Native Action popup grants activeTab, autofocuses, and saves Projects",
+      "status": "PASS",
+      "ms": 580.84
+    },
+    {
+      "name": "Native popup handles duplicates, conversations, project chats and manual types",
+      "status": "PASS",
+      "ms": 857.04
+    },
+    {
+      "name": "Popup keyboard opens current ChatGPT tab, closes, and records recent access",
+      "status": "PASS",
+      "ms": 373.07
+    },
+    {
+      "name": "Non-ChatGPT current page is preserved and bookmark opens in a new tab",
+      "status": "PASS",
+      "ms": 1483.4
+    },
+    {
+      "name": "Manager manual add and malicious titles render as inert text",
+      "status": "PASS",
+      "ms": 147.66
+    },
+    {
+      "name": "Folder dialogs create nested folders, colors and editable parent choices",
+      "status": "PASS",
+      "ms": 185.76
+    },
+    {
+      "name": "Batch selection and movement use the shared persisted state",
+      "status": "PASS",
+      "ms": 185.22
+    },
+    {
+      "name": "Real HTML drag changes bookmark order, folder parent, and rejects cycles",
+      "status": "PASS",
+      "ms": 313.83
+    },
+    {
+      "name": "Concurrent edits across two real Chrome windows preserve 40 independent saves",
+      "status": "PASS",
+      "ms": 994.17
+    },
+    {
+      "name": "Storage failure stays visible in editor and never claims a successful save",
+      "status": "PASS",
+      "ms": 183.09
+    },
+    {
+      "name": "Backup downloads, invalid import is atomic, merge skips duplicate URLs",
+      "status": "PASS",
+      "ms": 639.61
+    },
+    {
+      "name": "Replace import requires confirmation and restores complete metadata",
+      "status": "PASS",
+      "ms": 290.17
+    },
+    {
+      "name": "Light/dark manager, native popup and narrow layout render without overflow",
+      "status": "PASS",
+      "ms": 925.12
+    },
+    {
+      "name": "Corrupt storage blocks writes, raw export and confirmed recovery retain originals",
+      "status": "PASS",
+      "ms": 7287.72
+    },
+    {
+      "name": "1000-record performance: native startup, search, filters, expansion, drag, save and JSON",
+      "status": "PASS",
+      "ms": 15922.71
+    },
+    {
+      "name": "Browser restart preserves data; runtime reload keeps V1 schema intact",
+      "status": "PASS",
+      "ms": 10053.34
+    },
+    {
+      "name": "No unhandled page exceptions or extension-origin external resource requests",
+      "status": "PASS",
+      "ms": 0.07
+    }
+  ],
+  "performance": {
+    "popupStartup": {
+      "unit": "ms",
+      "runs": 5,
+      "median": 399.57,
+      "min": 365.28,
+      "max": 788.12,
+      "samples": [
+        788.12,
+        472.94,
+        377.41,
+        365.28,
+        399.57
+      ]
+    },
+    "popupSearch": {
+      "unit": "ms",
+      "runs": 5,
+      "median": 14.86,
+      "min": 9.01,
+      "max": 32.49,
+      "samples": [
+        20.91,
+        14.86,
+        9.79,
+        32.49,
+        9.01
+      ]
+    },
+    "popupFilter": {
+      "unit": "ms",
+      "runs": 5,
+      "median": 278.86,
+      "min": 231.48,
+      "max": 339.56,
+      "samples": [
+        339.56,
+        278.86,
+        283.72,
+        231.48,
+        258.86
+      ]
+    },
+    "folderToggle": {
+      "unit": "ms",
+      "runs": 5,
+      "median": 154.8,
+      "min": 152.04,
+      "max": 269.06,
+      "samples": [
+        269.06,
+        160.54,
+        152.84,
+        154.8,
+        152.04
+      ]
+    },
+    "dragReorder": {
+      "unit": "ms",
+      "runs": 5,
+      "median": 209.8,
+      "min": 190.81,
+      "max": 311.31,
+      "samples": [
+        311.31,
+        254.86,
+        190.81,
+        201.02,
+        209.8
+      ]
+    },
+    "save": {
+      "unit": "ms",
+      "runs": 5,
+      "median": 486.3,
+      "min": 462.76,
+      "max": 644.8,
+      "samples": [
+        644.8,
+        462.76,
+        486,
+        545.97,
+        486.3
+      ]
+    },
+    "jsonExport": {
+      "unit": "ms",
+      "runs": 5,
+      "median": 335.92,
+      "min": 272.38,
+      "max": 445.06,
+      "samples": [
+        445.06,
+        333.63,
+        335.92,
+        272.38,
+        341.07
+      ]
+    },
+    "jsonReplaceImport": {
+      "unit": "ms",
+      "runs": 5,
+      "median": 477.69,
+      "min": 429.38,
+      "max": 517.18,
+      "samples": [
+        498.49,
+        429.38,
+        464.79,
+        477.69,
+        517.18
+      ]
+    },
+    "notes": "End-to-end browser automation wall time, including CDP/Playwright roundtrips and repaint/storage waits; not a pure rendering benchmark. Shared workstation load uncontrolled. No speedup comparison or guaranteed latency claimed. Fixture has 1000 records and 6 folders; deep-folder behavior is tested separately."
+  },
+  "errors": [],
+  "errorDetails": [],
+  "externalRequests": [],
+  "lifecycle": "Browser process restart and same-version extension reload passed; an actual future-version upgrade remains manual.",
+  "result": "PASS"
+}

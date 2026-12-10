@@ -2,19 +2,35 @@
 
 测试日期：2026-12-10。测试使用本项目隔离 Chrome for Testing 配置和合成页面，未登录真实账号，未读取真实聊天。
 
+## 1.0.2 弹窗加载修复
+
+[READ] 用户在 Chrome 159 中反馈：1.0.1 重载后工具栏仍不弹窗，直接打开扩展页面正常；空白页也失败，其他扩展可正常弹窗。实际诊断显示入口已启用并固定，两个最简弹窗正常。Navigator 原始文档在 8 秒后仍为 `interactive`，界面节点已生成但原生弹窗未显示。内嵌图标候选达到 `complete` 且获得焦点。这些反馈是用户提供的诊断结果，不计为自动化执行。
+
+[RUN] 没有加载 Superpower 的隔离 Chrome for Testing 159.0.8154.6 中，同样观察到原始文档在 8 秒后仍未加载结束，内嵌图标候选完成加载并显示。由此可知，复现此故障不需要 Superpower。[INFERRED] 外部 SVG `use` 加载是本次绕开的阻塞环节；未核实 Chrome 内部触发条件，不宣称解释了所有扩展兼容问题。
+
+[RUN] 图标回归修复前失败：`bookmark: icon must not wait for another resource`，实际仍依赖 `assets/icons/symbols.svg#bookmark`。改为在现有 UI 模块内直接创建 SVG 图形后，5/5 工具栏回归通过，校验全部 27 个图标的形状与原图一致、无外部引用，并要求 `document.readyState === 'complete'`。37/37 单元测试及静态检查通过。[工具栏结果](test-results/toolbar-1.0.2.json)
+
+[READ] 正式改动集中于共用 `icon()` 渲染函数。原 SVG 文件保留为几何参考和测试基准，页面不再依赖它加载图标。没有新增权限、数据结构或第三方依赖。
+
+[READ] 用户已在实际 Chrome 重新加载正式 1.0.2，并确认“能弹出，搜索框和列表正常”。这补充了真实工具栏操作验收；未将它扩大为 Superpower 全部功能的兼容验收。
+
+[RUN] 本次完整浏览器主流程 18/18 通过，覆盖收藏、管理、导入恢复、主题、1000 条数据操作、重启及扩展重载。[本次结果](test-results/browser-1.0.2.json)。工具栏与主流程自动化均使用无可见窗口模式、1600 × 1200 虚拟屏幕，保留 420 × 560 尺寸断言；实际工具栏显示由上面的用户反馈补充。
+
+[READ] 调试记录将早先的 `Unexpected token '<'` 缩小到新建 ChatGPT 标签页的测试阶段，来源是外站页面而非扩展页。仅清理重启前网页未消除该异常。[RUN] 为隔离测试进程增加禁止外部域名解析和不继承代理的参数后，原有全部用例及异常断言通过；每个用例现在即时检查异常，重启前也关闭测试外网页签。产品运行配置没有增加这些测试参数。
+
 ## 1.0.1 工具栏入口恢复
 
 [RUN] `npm.cmd test`：37/37 通过，其中 6 项为新增工具栏测试。`npm.cmd run check`：9 个运行时 JavaScript 文件、Manifest、权限及网络/注入静态检查通过。
 
 [RUN] 本次完整浏览器主流程最终 18/18 通过，包括收藏、activeTab、管理、导入恢复、重启和扩展重载。[本次结果](test-results/browser-1.0.1.json)。首次运行在最后的未捕获异常检查中发现一条 `Unexpected token '<'`，当时仅记录了消息，无法归因。增加页面 URL 和堆栈记录后重跑未复现，未删掉该异常断言，也未将第一次运行计为通过。该次异常原因仍未知。
 
-[RUN] `npm.cmd run test:toolbar`：4/4 通过。独立 Chrome for Testing 159.0.8154.6 使用原始 CDP 连接，未启用目标自动接管或等待调试器，也未调用 `Runtime.runIfWaitingForDebugger`。正常点击触发、全局弹窗绑定丢失恢复、单标签页绑定丢失恢复均显示 420 × 560 原生弹窗，并聚焦搜索框。恢复没有新增导航标签页，原有收藏与设置完整相同，权限仍为 storage、activeTab。
+[RUN] `npm.cmd run test:toolbar`：4/4 通过。独立 Chrome for Testing 159.0.8154.6 使用原始 CDP 连接，未启用目标自动接管或等待调试器，也未调用 `Runtime.runIfWaitingForDebugger`。当时验证了原生弹窗目标、420 × 560 文档尺寸、搜索框焦点及内容节点，但没有等待文档完成加载，不能据此证明弹窗已实际显示。1.0.2 已补上该漏检。恢复没有新增导航标签页，原有收藏与设置完整相同，权限仍为 storage、activeTab。
 
 [RUN] 修复前在隔离配置中通过 `chrome.action.setPopup({popup: ''})` 模拟绑定丢失，再触发工具栏 Action，报错 `Timed out: toolbar click must create the native popup`。加入恢复逻辑后，同一个测试通过。此测试证明恢复机制覆盖该失败状态，不证明用户个人 Chrome 发生过相同的状态变化。[原始结果](test-results/toolbar.json)
 
 [READ] Chrome 指定了 Popup 时不会发送 `action.onClicked`。恢复监听只处理没有弹窗绑定的点击；正常入口继续使用 Manifest 的 `action.default_popup`。[Chrome Action 官方文档](https://developer.chrome.com/docs/extensions/reference/api/action)。主动打开原生弹窗的 `action.openPopup` 从 Chrome 127 起向普通扩展开放；114–126 的失败分支只经接口适配单元测试，未在这些版本的二进制运行。
 
-[UNKNOWN] 用户个人 Chrome 中“页面直接打开正常、工具栏点击无响应”的根因尚未确认。原生窗口控制工具在选择独立测试窗口时报告窗口归属错误，因此没有完成物理鼠标点击验收。原有 Playwright 主流程会恢复被测试驱动暂停的弹窗目标；新的 CDP 测试补充了不暂停的路径，仍不能代替个人 Chrome 的实际点击。
+[UNKNOWN] 1.0.1 交付时尚未确认用户个人 Chrome 故障的根因。原生窗口控制工具在选择独立测试窗口时报告窗口归属错误，因此当时没有完成物理鼠标点击验收。后续的加载对照及正式版本用户验收见上方 1.0.2 记录。原有 Playwright 主流程会恢复被驱动暂停的弹窗目标，不能单独代替个人 Chrome 的实际点击。
 
 ## 结论与证据范围
 

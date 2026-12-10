@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-10T06:02:10.664Z",
+  "profile": "output\\playwright\\toolbar-profile-1796882530625",
+  "headless": true,
+  "tests": [
+    {
+      "name": "normal toolbar action renders without debugger resume",
+      "status": "PASS"
+    },
+    {
+      "name": "all icons render their geometry without external resource dependencies",
+      "status": "PASS"
+    },
+    {
+      "name": "missing global popup binding recovers on the same action click",
+      "status": "PASS"
+    },
+    {
+      "name": "missing per-tab binding recovers without creating a navigation tab",
+      "status": "PASS"
+    },
+    {
+      "name": "toolbar recovery preserves all bookmarks and settings",
+      "status": "PASS"
+    }
+  ],
+  "limitations": [
+    "CDP action trigger, not a physical mouse click",
+    "isolated Chrome for Testing, not the user Chrome profile"
+  ],
+  "chromium": "Chrome/159.0.8154.6",
+  "version": "1.0.2"
+}
